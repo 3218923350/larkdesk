@@ -1,0 +1,6 @@
+{"type":"init","timestamp":"2026-12-02T13:01:03.758Z","session_id":"8d05bb5e-0e09-4394-81c8-40b80c5bb80d","model":"gemini-3.8-flash"}
+{"type":"message","timestamp":"2026-12-02T13:01:03.758Z","role":"user","content":"Use your shell tool to run `echo hi`, then reply with only a JSON object {\"reply\": <output>, \"should_reply\": true} and nothing else."}
+{"type":"tool_use","timestamp":"2026-12-02T13:01:08.770Z","tool_name":"run_shell_command","tool_id":"run_shell_command__call_15419838173199405782","parameters":{"description":"Echo 'hi' to test shell execution","command":"echo hi"}}
+{"type":"tool_result","timestamp":"2026-12-02T13:01:09.026Z","tool_id":"run_shell_command__call_15419838173199405782","status":"success","output":"hi"}
+{"type":"message","timestamp":"2026-12-02T13:01:12.650Z","role":"assistant","content":"{\"reply\": \"hi\", \"should_reply\": true}","delta":true}
+{"type":"result","timestamp":"2026-12-02T13:01:12.802Z","status":"success","stats":{"total_tokens":41782,"input_tokens":41431,"output_tokens":45,"cached":15383,"input":26048,"duration_ms":9045,"tool_calls":1,"models":{"gemini-3.8-flash":{"total_tokens":41782,"input_tokens":41431,"output_tokens":45,"cached":15383,"input":26048}}}}

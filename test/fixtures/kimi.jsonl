@@ -1,0 +1,5 @@
+{"role":"meta","type":"system.version","version":"2.8.1"}
+{"role":"assistant","tool_calls":[{"type":"function","id":"call_be18ffc828a24631a3aa4592","function":{"name":"Bash","arguments":"{\"command\":\"echo hi\"}"}}]}
+{"role":"tool","tool_call_id":"call_be18ffc828a24631a3aa4592","content":"hi\n"}
+{"role":"assistant","content":"{\"reply\":\"hi\",\"should_reply\":true}"}
+{"role":"meta","type":"session.resume_hint","session_id":"session_fd1d9dab-9de3-476e-a324-d626e59aa264","command":"kimi -r session_fd1d9dab-9de3-476e-a324-d626e59aa264","content":"To resume this session: kimi -r session_fd1d9dab-9de3-476e-a324-d626e59aa264"}

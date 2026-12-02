@@ -1,0 +1,11 @@
+{
+  "name": "larkdesk",
+  "version": "0.1.0",
+  "description": "在飞书里用你电脑上的各种 coding agent（Claude Code / Codex / DeepSeek / Kimi / Gemini / Qwen / OpenCode …），外加一个替你起草回复的助手。一个群就是一个会话，选 harness、选模型，电脑开着就能在哪都办公。",
+  "type": "module",
+  "bin": { "larkdesk": "./bin/larkdesk.mjs" },
+  "scripts": { "start": "node bin/larkdesk.mjs run", "test": "node --test test/*.test.mjs" },
+  "dependencies": { "@larksuite/channel": "^0.7.1" },
+  "engines": { "node": ">=22.5" },
+  "license": "MIT"
+}
