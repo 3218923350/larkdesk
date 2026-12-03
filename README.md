@@ -102,7 +102,8 @@ node bin/larkdesk.mjs install       # 装成常驻服务（macOS launchd / Linux
   "app_id": "cli_xxx",
   "app_secret": "…",                       // 也可以放环境变量 LARKDESK_APP_SECRET
   "owner_open_id": "ou_xxx",               // 只认这个人
-  "repos": ["~/work/my-repo", { "name": "后端", "path": "~/work/api" }],  // 不写就扫 ~/work ~/code ~/projects 下的 git 仓库
+  "repos": ["~/work/my-repo", { "name": "后端", "path": "~/work/api" }],  // 可选：置顶的项目。其余自动找，见下
+  "projects_dir": "~/work",                // 控制台里「或新项目」填名字 / git 地址时，建在 / 克隆到这里
   "worktree_root": "~/.larkdesk/worktrees",
   "defaults": { "harness": "claude" },
   "harnesses": {
@@ -120,6 +121,8 @@ node bin/larkdesk.mjs install       # 装成常驻服务（macOS launchd / Linux
 }
 ```
 
+- **项目下拉怎么来的**：`repos` 里写的置顶；其余是你最近在电脑上用 agent 干过活的仓库（从本机会话记录里取工作目录，工作树归到主仓库），加上 `~/work ~/code ~/projects ~/src ~/github` 往下 3 层扫到的 git 仓库，按最近活动排序，最多 60 个。每次打开控制台重新算，新克隆的仓库不用重启。
+- **新建项目**：控制台「或新项目」一栏填 名字（在 `projects_dir` 下新建目录 + `git init`）、git 地址（克隆下来）或本机路径（存在就用，不存在就建）。填了它就忽略上面的项目下拉；新建 / 刚克隆的项目直接在项目目录里跑，不另开工作树。
 - env 里写 `$VAR` 会在运行时从环境变量取，key 不落盘。常驻服务启动时会从你的登录 shell 读一遍环境变量（`~/.zshrc` 里 export 的 key 也能用）。
 - 第一次换到某个网关模型时，Claude Code 的小任务（起标题等）也要走同一个模型：把 `ANTHROPIC_DEFAULT_*_MODEL` 都指过去。
 
