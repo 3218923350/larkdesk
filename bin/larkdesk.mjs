@@ -83,7 +83,7 @@ function serviceEnvPath() {
   for (const b of ['lark-cli', 'claude', 'codex', 'dsh', 'kimi', 'gemini', 'qwen', 'opencode', 'mimo', 'mcode', 'zcode', 'cursor-agent', 'qodercli', 'zstd', 'git']) {
     try { const p = execFileSync('/bin/sh', ['-lc', `command -v ${b}`], { encoding: 'utf8' }).trim(); if (p.startsWith('/')) dirs.unshift(path.dirname(p)); } catch {}
   }
-  return [...new Set(dirs)].join(':');
+  return [...new Set([path.dirname(node), ...dirs])].join(':'); // 装服务用的这个 node 放最前：子进程（lark-cli 等 #!/usr/bin/env node）也用它，别撞上坏掉的另一个 node
 }
 
 function install() {
