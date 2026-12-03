@@ -920,7 +920,7 @@ async function draftFor(msgs, { force = false } = {}) {
   const m = msgs.at(-1);
   const orig = {
     message_id: m.message_id, chat_id: m.chat_id, chat_type: m.chat_type, chat_name: m.chat_name, thread_id: m.thread_id || null,
-    sender_id: m.sender?.id, sender_name: m.sender?.name || m.sender?.id, create_time: m.create_time, content: msgs.map((x) => x.content || '').join('\n'), link: m.message_app_link,
+    sender_id: m.sender?.id, sender_name: m.sender?.name || m.sender?.id, create_time: m.create_time, content: msgs.map((x) => String(x.content || '').replace(/\[Invalid text JSON\]/g, '[非文字消息：lark-cli 没能转换它的内容，按语音/文件处理，可以在原会话里听/看]')).join('\n'), // 语音等类型 lark-cli 转出来是 [Invalid text JSON] link: m.message_app_link,
     ...(msgs.length > 1 ? { burst: msgs.map((x) => x.message_id) } : {}),
   };
   log('process', `${orig.sender_name} @ ${orig.chat_name || 'p2p'}${msgs.length > 1 ? `（${msgs.length} 条连发）` : ''}: ${cut(orig.content.replace(/\s+/g, ' '), 80)}`); // 正文压成一行，日志好读、报告好脱敏
