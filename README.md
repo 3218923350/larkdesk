@@ -1,24 +1,56 @@
-# larkdesk
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero.jpg">
+    <img src="docs/images/hero.jpg" alt="larkdesk：飞书里的 coding agent 工作台" width="100%">
+  </picture>
+</p>
 
-**在飞书里用你电脑上的 coding agent。** 一个群就是一个会话，建会话时下拉选 harness（Claude Code / Codex / DeepSeek Harness / Kimi / Gemini / Qwen / OpenCode …），再选模型；群里说话就是跟它说。电脑开着，你在哪都能用飞书接着干活。
+<h1 align="center">larkdesk</h1>
 
-另外带一个**回复助手**（可选）：别人在飞书上找你，它先用你本机的 Claude Code 查（记忆、你以前怎么回的、本机所有 agent 会话），起草好回复发到你的草稿箱群，你点「发出这句」就以你的身份回出去；要办事的话在卡上吩咐，或者点「开群跟进」开个会话群接着聊。
+<p align="center"><b>在飞书里用你电脑上的 coding agent。</b><br>
+一个群就是一个会话；建会话时下拉选 harness、选模型；电脑开着，你在哪都能接着干活。</p>
 
+<p align="center">
+  <a href="#一句话安装">安装</a> · <a href="#能做什么">功能</a> · <a href="#支持的-harness">支持的 harness</a> · <a href="#配置">配置</a> · <a href="docs/feishu-app.md">飞书应用配置</a>
+</p>
+
+---
+
+**别人在飞书上找你**（可选）：它先用你本机的 Claude Code 查记忆、查你以前怎么回的、查你电脑上所有 agent 的会话，起草好回复发到你的草稿群；你点「发出这句」就以你的身份回出去，要办事就点「照我说的办」，或者「开群跟进」建个群接着聊。
+
+它把「Claude Code in 飞书」和「本地自动回消息助手」合成一个不改装的独立程序：**不依赖任何桌面 App**，只要 Node、lark-cli 和一个 agent CLI。
+
+<p align="center"><img src="docs/images/cards.png" alt="飞书里的卡片：新建会话、会话群、回复草稿" width="100%"></p>
+
+## 一句话安装
+
+把下面这句话发给你的 coding agent（Claude Code / Codex / Cursor … 都行），它会把仓库拉下来、装好依赖、列出本机还没有的 harness 问你要装哪些，然后引导你扫码建机器人：
+
+```text
+帮我安装 larkdesk：git clone https://github.com/3218923350/larkdesk.git ~/larkdesk && cd ~/larkdesk && ./install.sh
 ```
-飞书 ──长连接──► larkdesk ──每轮一个子进程──► claude / codex / dsh / kimi / gemini / qwen / opencode / …
-   ▲               │                              （无头模式，结构化输出，--resume 续上）
-   │               ├── git worktree（一个会话一个工作树，互不打扰）
-   │               ├── 本机会话索引（所有 harness 的会话记录，全文检索）
-   └── 卡片 ◄──────┴── 回复助手（子进程）：起草 → 草稿卡 → 发 / 办 / 开群跟进
+
+不需要 agent 也行，三条命令：
+
+```bash
+git clone https://github.com/3218923350/larkdesk.git ~/larkdesk && cd ~/larkdesk
+./install.sh                        # 装依赖；交互式问你装哪些 agent（--with claude,codex / --with all / --with none）
+node bin/larkdesk.mjs setup         # 扫码建飞书机器人（或填已有的应用），写 ~/.larkdesk/config.json
+node bin/larkdesk.mjs install       # 装成常驻服务（macOS launchd / Linux systemd --user），开机自启
 ```
 
-不依赖任何桌面 App，只要 Node、lark-cli 和至少一个 agent CLI。
+然后飞书私聊机器人发一句话，会出「新建会话」的卡片。
+
+**依赖**：Node ≥ 22.5（用到 `node:sqlite`）、git、[lark-cli](https://www.npmjs.com/package/@larksuite/cli)（`install.sh` 会自动装）、至少一个 agent；想搜 Codex 的历史会话要 `zstd`。飞书应用要的权限和事件见 [docs/feishu-app.md](docs/feishu-app.md)，**一个应用就够**（会话、控制台、回复助手的卡都由它发，按钮都由主进程收）。
+
+**要一直在线**：合盖睡眠时收不到消息。接电源时关掉自动睡眠，或者放到一台常开的机器上（Linux 用 systemd，`loginctl enable-linger`）。
 
 ## 能做什么
 
 **会话**
+
 - 私聊机器人发任意一句 → 控制台卡：选 **Harness**（选了马上换成这家的模型列表）、**模型**、思考强度、项目、在新工作树还是直接在项目目录里跑、第一句话 → 建群、拉你进去。
-- 群里说话就是发给 agent。一轮的过程实时画在一张卡上：正文全文、工具调用折叠、失败标红、用时；跑完补一句「✅ 完成」让群有红点（跑超过 2 分钟会 @你）。
+- 群里说话就是发给 agent（开了 `im:message.group_msg` 后不用 @ 它）。一轮的过程实时画在一张卡上：正文全文、工具调用折叠、失败标红、用时；跑完补一句「✅ 完成」让群有红点（跑超过 2 分钟会 @你）。
 - 跑着的时候再说话会排队，这轮完了一起发；`/stop` 或卡上「⏹ 中断」。
 - 群里置顶的**会话卡**：随时**换模型**（接着当前对话）、**换 Harness**（开一段新对话）、换思考强度、新对话、结束会话、删工作树。
 - 转发消息、合并转发、图片、文件：下载到本地换成路径交给 agent；只转发没说话时先收着，等你补一句。
@@ -26,6 +58,9 @@
 - 命令：`/stop` `/new` `/model <名字>` `/harness <名字>` `/status` `/help`；私聊：「列表」「本机 <关键词>」。
 
 **回复助手**（`assistant.enabled`）
+
+<p align="center"><img src="docs/images/assistant.jpg" alt="回复助手：手机上点一下就发" width="100%"></p>
+
 - 别人 @你、私聊你 → 预取（人物卡、相关记忆、你在这个会话说过的话、本机 agent 会话片段）→ Claude Code 起草（严格 JSON：回复、要做的事、可选项、事实核对）→ 草稿卡。
 - 卡上：发出这句 / 照我说的办 / 不回 / 去办 / 加入任务 / **开群跟进**（建一个群接上起草时的 Claude 会话，群里说话就是吩咐，可以以你的身份发消息）。
 - 任务卡「开工」：在那个仓库开工作树、建群、把任务交给 agent。
@@ -50,28 +85,13 @@
 | Cursor Agent | `cursor-agent` | `-p --output-format stream-json` | `--resume` | `--model` | — | — | 未登录，未测 |
 | Qoder CLI | `qodercli` | `-p -o stream-json` | `-r` | `-m` | `--reasoning-effort` | — | 未登录，未测 |
 
-`larkdesk doctor --live` 会在你的电脑上每家真跑一句，告诉你哪些能用。
+`install.sh` 会列出本机还没装的，让你挑；`node bin/larkdesk.mjs doctor` 看现在能选哪些，`doctor --live` 每家真跑一句。
 
 **加一个 harness**：在 [`lib/harness/index.mjs`](lib/harness/index.mjs) 的 `HARNESSES` 里加一条：怎么起（`build`）、怎么把输出的一行翻译成统一事件（`parse`）、模型列表从哪读（`models`）。别的不用动。
 
 **本机会话里哪些能「接着聊」**：Claude Code、Codex、Qwen、Gemini、DeepSeek Harness 的会话记录里有工作目录，能续；Kimi 的记录里没有目录，只能搜不能续。程序跑的会话（`claude -p`、`codex exec`、Codex 的自动审核子会话）在列表里隐藏，`larkdesk search` 默认还会搜到（回复助手预取要用），加 `--interactive` 只看你自己开的。
 
-**回复助手为什么只用 Claude Code**：它依赖严格 JSON 输出（`--json-schema`）和会话 jsonl 里的工具调用记录（核对「它说查过的事是不是真的查过」）。Codex、Qwen 也有原生 JSON Schema，但会话格式不同，暂时没接。起草用的模型可以换：`claude --settings` 指到别的模型网关（比如 DeepSeek），见 [assistant/docs/MODELS.md](assistant/docs/MODELS.md)。
-
-## 安装
-
-```bash
-git clone <本仓库> && cd larkdesk && npm i
-node bin/larkdesk.mjs setup     # 扫码建机器人（或填已有应用），写 ~/.larkdesk/config.json
-node bin/larkdesk.mjs doctor    # 看各家 harness 装没装、能选哪些模型
-node bin/larkdesk.mjs install   # 装成常驻服务（macOS launchd / Linux systemd --user）
-```
-
-然后飞书私聊机器人发一句话。依赖：Node ≥ 22.5（用到 `node:sqlite`）、git、[lark-cli](https://www.npmjs.com/package/@larksuite/cli)（`npm i -g @larksuite/cli`）、至少一个 agent CLI；回复助手的 Codex 会话检索要 `zstd`。
-
-飞书应用要的权限和事件见 [docs/feishu-app.md](docs/feishu-app.md)。**一个应用就够**：会话、控制台、回复助手的卡都由它发，按钮都由主进程收（回复助手的转给它）。
-
-**要一直在线**：合盖睡眠时收不到消息。接电源时关掉自动睡眠，或者放到一台常开的机器上（Linux 用 systemd，`loginctl enable-linger`）。
+**回复助手为什么只用 Claude Code**：它依赖严格 JSON 输出（`--json-schema`）和会话 jsonl 里的工具调用记录（核对「它说查过的事是不是真的查过」）。Codex、Qwen 也有原生 JSON Schema，但会话格式不同，暂时没接。起草用的模型可以换：`claude --settings` 指到别的模型网关（比如自部署 DeepSeek），见 [assistant/docs/MODELS.md](assistant/docs/MODELS.md)。
 
 ## 配置
 
@@ -120,11 +140,12 @@ lib/cards.mjs render.mjs  卡片
 lib/feishu.mjs inbound.mjs message.mjs   飞书 REST、事件长连接（lark-cli）、消息转文字
 lib/workspace.mjs         git worktree
 assistant/                回复助手（独立子进程；起草、草稿卡、发送、办事、记忆）
+install.sh                一键安装（依赖 + 可选 harness）
 ```
 
 ## 参考
 
-设计上参考了 [cc-connect](https://github.com/chenhg5/cc-connect)（多 agent 适配、会话命令）、[lark-coding-agent-bridge](https://github.com/zarazhangrui/lark-coding-agent-bridge)（飞书卡片流式渲染）、[happy](https://github.com/slopus/happy)（手机上接着电脑的会话）。
+设计上参考了 [cc-connect](https://github.com/chenhg5/cc-connect)（多 agent 适配、会话命令）、[lark-coding-agent-bridge](https://github.com/zarazhangrui/lark-coding-agent-bridge)（飞书卡片渲染）、[happy](https://github.com/slopus/happy)（手机上接着电脑的会话）。
 
 ## License
 
