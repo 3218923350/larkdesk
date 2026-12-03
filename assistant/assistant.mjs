@@ -111,6 +111,10 @@ state.threads ||= {}; // 助手发过消息、且要跟随回复的已知话题
 state.threadLookups ||= {}; // message_id -> { thread_id, at }，避免每轮重复查
 state.noFollow ||= {}; // 我点了「不用盯了」的：发出去的 message_id -> 时间，话题不登记、已登记的删掉
 state.skipped ||= {}; // 判了「不用回」的：message_id -> { orig, summary, at }。之后我自己回了，记一条 manual-reply（不然判错的永远看不到）
+// 之前草稿卡没带原会话链接（link 字段被改动挤掉过）：老条目补上，下次刷新卡就能点开
+for (const it of Object.values(state.items)) {
+  if (!it.orig?.link && it.orig?.chat_id) it.orig.link = `https://applink.feishu.cn/client/chat/open?openChatId=${it.orig.chat_id}`;
+}
 // 比这更早发的消息当见过（lib/inbox.mjs unseen）。升级前的 seen 只留 3 天：从还记得的最早一条算起，再早的早就忘了
 state.seenFloor ??= Object.values(state.seen).reduce((a, t) => Math.min(a, t), Infinity) - 1;
 if (!Number.isFinite(state.seenFloor)) state.seenFloor = 0;
@@ -920,7 +924,9 @@ async function draftFor(msgs, { force = false } = {}) {
   const m = msgs.at(-1);
   const orig = {
     message_id: m.message_id, chat_id: m.chat_id, chat_type: m.chat_type, chat_name: m.chat_name, thread_id: m.thread_id || null,
-    sender_id: m.sender?.id, sender_name: m.sender?.name || m.sender?.id, create_time: m.create_time, content: msgs.map((x) => String(x.content || '').replace(/\[Invalid text JSON\]/g, '[非文字消息：lark-cli 没能转换它的内容，按语音/文件处理，可以在原会话里听/看]')).join('\n'), // 语音等类型 lark-cli 转出来是 [Invalid text JSON] link: m.message_app_link,
+    sender_id: m.sender?.id, sender_name: m.sender?.name || m.sender?.id, create_time: m.create_time, link: chatLink(m.chat_id), // 原会话：用 chat_id 拼，任何消息都能点开（message_app_link 只在部分查询里才有）
+    // 语音等类型 lark-cli 转出来是 [Invalid text JSON]，换成看得懂的
+    content: msgs.map((x) => String(x.content || '').replace(/\[Invalid text JSON\]/g, '[非文字消息：lark-cli 没能转换它的内容，按语音/文件处理，可以在原会话里听/看]')).join('\n'),
     ...(msgs.length > 1 ? { burst: msgs.map((x) => x.message_id) } : {}),
   };
   log('process', `${orig.sender_name} @ ${orig.chat_name || 'p2p'}${msgs.length > 1 ? `（${msgs.length} 条连发）` : ''}: ${cut(orig.content.replace(/\s+/g, ' '), 80)}`); // 正文压成一行，日志好读、报告好脱敏

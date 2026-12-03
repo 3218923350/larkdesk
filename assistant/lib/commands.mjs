@@ -77,7 +77,7 @@ export const retryPrompt = (err, reportFile) => `上一轮办到一半接口报�
 
 export const isExternalDenied = (e) => /230027/.test(String(e?.message || e));
 export const manualNotice = (item) => `⚠️${item.orig.chat_type === 'p2p' ? `和${item.orig.sender_name}的私聊是外部会话` : `「${item.orig.chat_name}」是外部群`}，飞书不允许程序以你的身份发（230027）。`
-  + `原文就是下面那条${item.files?.length ? `，附件（${item.files.join('、')}）也贴在下面` : ''}，长按复制或转发到[原会话](${item.orig.link})（也放了剪贴板）；在卡下回「重发」再用网页版试一次。`;
+  + `[点这里打开原会话](${item.orig.link ?? `https://applink.feishu.cn/client/chat/open?openChatId=${item.orig.chat_id}`})，原文贴在下面${item.files?.length ? `（附件 ${item.files.join('、')} 也贴在下面）` : ''}，长按复制过去（也放了剪贴板）；在卡下回「重发」再试一次。`;
 
 // 跟进被叫醒：授权看来源。我原话要求的跟进（auth=said）照办事规则来；你自己挂的（auth=none 或旧记录）只能查、出卡
 export function wakePrompt(f, m, reportFile, recent = []) {
